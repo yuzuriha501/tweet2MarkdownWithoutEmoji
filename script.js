@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         X/Twitter Post & Article to Markdown Exporter
 // @namespace    https://example.local/userscripts
-// @version      1.3.3
+// @version      1.3.5
 // @description  X/Twitterの投稿および長文ノート(Articles)を絵文字除去済みのMarkdownとして保存します
 // @match        https://x.com/*
 // @match        https://twitter.com/*
@@ -91,12 +91,6 @@
       if (node.closest('button, [role="button"]')) return;
 
       if (tag === 'img') {
-        const src = node.getAttribute('src') || '';
-        const alt = node.getAttribute('alt') || '';
-        if (src.includes('/emoji/') || EMOJI_REGEX.test(alt)) return;
-        if (src.startsWith('http')) {
-          out += `\n\n![${stripEmojis(alt).trim()}](${src})\n\n`;
-        }
         return;
       }
 
@@ -379,12 +373,6 @@
 
     const articleCardLink = article.querySelector('a[href*="/article/"], a[href*="/articles/"]');
 
-    const mediaLinks = [];
-    article.querySelectorAll('[data-testid="tweetPhoto"] img[src]').forEach((img) => {
-      const src = img.getAttribute('src');
-      if (src && !src.includes('/emoji/')) mediaLinks.push(src);
-    });
-
     const filename = buildFilename(accountId, timestamp, postId);
     const lines = [
       `# @${accountId}${displayName ? ` (${displayName})` : ''}`,
@@ -394,10 +382,6 @@
       '',
       `${bodyMarkdown}`.trim(),
     ].filter((line, idx, arr) => !(line === '' && arr[idx - 1] === ''));
-
-    if (mediaLinks.length > 0) {
-      lines.push('', '## Media', '', ...mediaLinks.map((u) => `- ${u}`));
-    }
 
     return {
       filename,
