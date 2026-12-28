@@ -302,9 +302,6 @@
 
     const accountId = (linkMatch && linkMatch[1]) || (pathMatch && pathMatch[1]) || 'unknown';
     const articleId = (linkMatch && linkMatch[2]) || (pathMatch && pathMatch[2]) || '000000';
-    const postUrl = linkMatch
-      ? `https://x.com/${linkMatch[1]}/article/${linkMatch[2]}`
-      : `https://x.com${location.pathname}`;
 
     const container =
       document.querySelector('[data-testid="twitter-article-read-view"]') ||
@@ -335,7 +332,6 @@
       `- Author: @${accountId}`,
       `- Type: X Article`,
       `- Date: ${datetimeAttr || timestamp}`,
-      `- URL: ${postUrl}`,
       `- Article ID: ${articleId}`,
       '',
       bodyMarkdown,
@@ -356,7 +352,6 @@
 
     let accountId = 'unknown';
     let postId = '000000';
-    let postUrl = '';
 
     if (statusLink) {
       const href = statusLink.getAttribute('href') || '';
@@ -364,7 +359,6 @@
       if (match) {
         accountId = match[1];
         postId = match[2];
-        postUrl = `https://x.com${href.split('?')[0]}`;
       }
     }
 
@@ -384,9 +378,6 @@
     const bodyMarkdown = textEl ? serializeRichContent(textEl) : '';
 
     const articleCardLink = article.querySelector('a[href*="/article/"], a[href*="/articles/"]');
-    const articleNote = articleCardLink
-      ? `\n\n> 長文ノートリンク: https://x.com${articleCardLink.getAttribute('href').split('?')[0]}`
-      : '';
 
     const mediaLinks = [];
     article.querySelectorAll('[data-testid="tweetPhoto"] img[src]').forEach((img) => {
@@ -399,10 +390,9 @@
       `# @${accountId}${displayName ? ` (${displayName})` : ''}`,
       '',
       `- Date: ${datetimeAttr || timestamp}`,
-      postUrl ? `- URL: ${postUrl}` : '',
       `- Post ID: ${postId}`,
       '',
-      `${bodyMarkdown}${articleNote}`.trim(),
+      `${bodyMarkdown}`.trim(),
     ].filter((line, idx, arr) => !(line === '' && arr[idx - 1] === ''));
 
     if (mediaLinks.length > 0) {
